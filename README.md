@@ -62,4 +62,6 @@ printf '%s\n' "$host_ip" > .dt-ip
 
 当前适合个人局域网试用。macOS 主机和本地模拟客户端已测试，Windows x64 客户端已交叉构建。Windows 真机、不同 Mac 的首次安装和重启登录仍需验证。安装包没有正式开发者签名或公证。
 
-第三方二维码组件的许可见 [vendor/LICENSE-qrcode.txt](vendor/LICENSE-qrcode.txt)。项目自身的发布许可证尚待确定。
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。第三方二维码组件保留[原作者的版权声明和许可](vendor/LICENSE-qrcode.txt)。
