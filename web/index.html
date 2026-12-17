@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Device Together · 设备工作台</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg"><symbol id="mark" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="12" fill="#106b5a"/><path d="M9 12h13v13H9zM18 16h13v13H18z" stroke="#aff3be" stroke-width="2.6" fill="none"/><path d="M18 16h4v9h-4z" fill="white"/></symbol></svg>
+<header><div class="wrap nav"><svg class="mark"><use href="#mark"/></svg><strong>Device Together</strong><span class="tag">LAN</span><span class="spacer"></span><a class="accessLink" href="/access" id="manage" hidden>登录管理</a><button id="logout" hidden>退出登录</button></div></header>
+<form id="login" class="panel" hidden><svg class="mark"><use href="#mark"/></svg><h1>连接你的工作台</h1><p><a href="/join">下载 Mac / Windows 客户端并申请接入 →</a></p><p>仅 主机本机可使用访问码。</p><input type="password" id="key" placeholder="访问码" autocomplete="current-password" required><label class="trust"><input id="trust" type="checkbox" checked>信任此浏览器，保持登录</label><button class="primary">登录</button><p class="tip">公共设备请取消勾选。也可用相机扫描已登录工作台「登录管理」中的二维码。</p><small id="err"></small></form>
+<main class="wrap" hidden>
+<div class="heading"><div><small class="eyebrow">WORKSPACE</small><h1>设备工作台</h1></div><span class="spacer"></span><a class="primary chatlink" href="/codex">Codex 对话</a><button id="refresh"><i data-icon="refresh"></i>刷新</button></div>
+<section class="panel fleet"><div class="row"><h2>我的设备</h2><small id="count"></small><span class="spacer"></span><button id="pair">＋ 接入设备</button></div><div id="devices"></div></section>
+<details id="lan" class="panel" open>
+<summary><h2>局域网设备</h2><small id="lanCount"></small><span class="spacer"></span><small id="lanTime"></small></summary>
+<p>来自主机的网络缓存，含有线设备。缓存可见不代表仍在线。备注跟随 MAC 地址，私有地址轮换后需重新确认。</p>
+<div id="lanRows"></div>
+</details>
+<div class="columns">
+<section class="panel" id="locked" hidden><h2>共享文件</h2><p>网页文件需主机另行授权。SMB 使用独立账号。</p></section><section class="panel files" hidden><div class="row"><h2>共享文件</h2><span class="spacer"></span><button id="mkdir"><i data-icon="folder"></i>新建文件夹</button><button class="primary" id="upload"><i data-icon="up"></i>上传</button><input type="file" multiple hidden id="picker"></div>
+<div class="row crumbs" id="path"></div>
+<button id="drop"><i data-icon="cloud"></i><b>选择文件或拖到这里</b><span>支持多选 · 单个文件不超过 4 GiB</span></button>
+<div id="progress" hidden><small id="note"></small><progress max="100"></progress></div>
+<div class="row tablehead"><span>名称</span><span class="spacer"></span><span id="free"></span></div>
+<div id="files"></div></section>
+<section class="panel chat"><div class="row"><i data-icon="terminal"></i><h2>发送到 Codex</h2></div>
+<a href="/codex" class="openchat">查看历史对话与执行进度 →</a><form id="compose"><label>目标设备<select id="device"></select></label><label>项目与会话<select id="thread" required></select></label>
+<label>消息<textarea id="text" maxlength="2000" required placeholder="输入要发给这台设备的指令…"></textarea></label>
+<button id="send" class="primary"><i data-icon="send"></i>发送消息</button><p id="help"></p><output id="receipt"></output></form></section>
+</div>
+<section class="panel projects"><div class="row"><h2>项目状态</h2><span class="spacer"></span><small id="host"></small></div>
+<p>点击上方设备切换 · 每分钟检查本地 Git 状态 · + 领先 / − 落后，以本地跟踪分支为准</p><div id="projects"></div></section></main>
+<dialog id="modal"><form method="dialog"><h2></h2><p></p><input id="field" maxlength="100" placeholder="文件夹名称"><div class="row"><span class="spacer"></span><button type="button" id="cancelDialog">取消</button><button type="submit" class="primary" value="ok">确认</button></div></form></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>接入电脑 · Device Together</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/join.css"></head>
+<body><header><div class="wrap nav"><a href="/">‹ 工作台</a><strong>Device Together</strong></div></header>
+<main class="wrap"><small class="eyebrow">DEVICE TOGETHER</small><h1>接入电脑</h1>
+<p role="status" id="note"></p>
+<div hidden id="admin"><section class="panel"><h2>待审批</h2><p>仅批准你手边的电脑。输入对方屏幕上的六位数字，授权后双方都可以查看 Codex 历史并发送指令。</p><div id="pending"></div></section>
+<section class="panel"><h2>已接入的电脑</h2><p>撤销会同时退出该客户端签发的浏览器登录。网页文件需单独授权，SMB 仍使用独立账号。</p><div id="peers"></div></section></div>
+<section class="panel"><h2>下载客户端</h2><p>在要接入的电脑上下载。Mac 解压后双击应用，Windows 双击安装程序。客户端会自动查找这台主机。</p>
+<div class="downloads"><a class="primary" href="/installer?os=mac" download>下载 macOS 版</a><a class="primary" href="/installer?os=windows" download>下载 Windows x64 版</a></div>
+<p>Mac 支持 Apple 芯片和 Intel。安装包未公证或未签名，请核对来源。无需单独安装 Node.js。</p>
+<h2>在 主机 确认</h2><p>先在 主机上 <a href="/">登录工作台</a>，再在主机菜单栏点 DT → 电脑接入审批，登录后在本页输入校验码。申请 5 分钟内有效。获批后，客户端会在每次登录系统时后台运行。</p>
+<p>手机无需安装，请让主机在「登录管理」中生成二维码，扫码后由主机确认。</p></section></main><script src="/join.js"></script></body></html>

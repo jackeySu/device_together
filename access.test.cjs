@@ -1,0 +1,73 @@
+const {chromium}=require('playwright-core'),jsQR=require('jsqr')
+const {spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict')
+const home=fs.mkdtempSync(path.join(os.tmpdir(),'dt-grants-')),port=19862,base='https://127.0.0.1:'+port
+let child,browser
+async function start(){
+ child=spawn(process.execPath,['hub.mjs'],{env:{HOME:home,CODEX_HOME:home,DT_IP:'127.0.0.1',DT_PORT:String(port),DT_HOME:home,PATH:process.env.PATH},stdio:['ignore','pipe','inherit']})
+ await new Promise((yes,no)=>{child.stdout.once('data',yes);child.once('exit',()=>no(Error('start failed')))})
+}
+async function stop(){if(child&&child.exitCode===null&&child.signalCode===null)await new Promise(r=>{child.once('exit',r);child.kill()})}
+const post=(page,route,data)=>page.request.post(base+'/'+route,{data,headers:{'X-DT':'1'}})
+async function main(){
+ await start()
+ const key=fs.readFileSync(path.join(home,'Private','access.txt'),'utf8').trim()
+ browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-proxy-server']})
+ const errors=[]
+ const make=async(width)=>{
+  const p=await browser.newPage({ignoreHTTPSErrors:true,isMobile:width<500,viewport:{width,height:820}})
+  p.on('pageerror',e=>errors.push(e.name));p.setDefaultTimeout(9000);return p
+ }
+ const a=await make(1240),b=await make(390),c=await make(320)
+ await a.goto(base+'/');await a.fill('#key',key)
+ assert(await a.isChecked('#trust'))
+ await a.click('#login button')
+ await a.click('#manage')
+ await a.click('#new')
+ await a.waitForSelector('canvas')
+ const pixel=await a.evaluate(()=>{const cv=document.querySelector('canvas');return {w:cv.width,b:Array.from(cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data)}})
+ const decoded=jsQR(Uint8ClampedArray.from(pixel.b),pixel.w,pixel.w)
+ assert(decoded&&decoded.data.startsWith(base+'/scan#')&&!decoded.data.includes(key))
+ const [id,secret]=decoded.data.split('#')[1].split('.')
+ await b.goto(decoded.data);await b.click('#claim')
+ await b.waitForSelector('#match');await a.waitForSelector('#digits')
+ assert.equal(await a.textContent('#digits'),await b.textContent('#match'))
+ assert.equal((await b.request.get(base+'/state')).status(),401)
+ assert.equal((await post(c,'qr/claim',{id,secret})).status(),409)
+ assert.equal((await post(c,'qr/redeem',{id,claim:secret})).status(),403)
+ assert.equal((await post(a,'qr/approve',{id,code:'invalid'})).status(),409)
+ await a.click('#allow');await b.waitForSelector('#locked')
+ assert.equal((await post(c,'qr/claim',{id,secret})).status(),410)
+ console.log('PASS: canvas QR decode, confirmation, replay rejection')
+ await c.goto(base+'/codex');await c.fill('#key',key);await c.uncheck('#trust');await c.click('#login button');await c.waitForSelector('#shell')
+ const cookies=await Promise.all([a,b,c].map(async p=>(await p.context().cookies())[0]))
+ for(const cookie of cookies)assert(cookie.secure&&cookie.httpOnly&&cookie.sameSite==='Strict')
+ assert(cookies[2].expires-Date.now()/1000<86405&&cookies[1].expires-Date.now()/1000>360*86400)
+ const db=fs.readFileSync(path.join(home,'Private','browsers.sqlite'))
+ for(const value of [...cookies.map(x=>x.value),key])assert(!db.includes(value))
+ await stop();await start()
+ for(const p of [a,b,c])assert.equal((await p.request.get(base+'/state')).status(),200)
+ await b.reload();await b.waitForSelector('#locked')
+ await c.reload();await c.waitForSelector('#shell')
+ console.log('PASS: persisted logins, temporary cookie, no plaintext credentials in db')
+ assert.equal((await b.request.get(base+'/browsers')).status(),403);await a.waitForSelector('#list article')
+ for(const w of [320,390,1280]){
+   await b.setViewportSize({width:w,height:820})
+   assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth),w)
+ }
+ await c.click('#logout');await c.waitForSelector('#login')
+ await a.click('#reload');await a.waitForFunction(()=>document.querySelectorAll('#list article').length===2)
+ assert.equal((await post(b,'qr/create',{})).status(),403)
+ const ticket=await (await post(a,'qr/create',{})).json()
+ await a.getByRole('button',{name:'撤销',exact:true}).click();await a.click('#ask .primary')
+ await a.waitForFunction(()=>document.querySelectorAll('#list article').length===1)
+ assert.equal((await b.request.get(base+'/state')).status(),401)
+ assert.equal((await post(c,'qr/claim',{id:ticket.id,secret:'invalid'})).status(),409)
+ await stop();await start()
+ assert.equal((await b.request.get(base+'/state')).status(),401)
+ assert.equal((await a.request.get(base+'/state')).status(),200)
+ await stop();fs.writeFileSync(path.join(home,'Private','access.txt'),'test-only-replacement-secret');await start()
+ assert.equal((await a.request.get(base+'/state')).status(),401)
+ assert.deepEqual(errors,[])
+ console.log('PASS: narrow screens, logout, individual revocation, owner invalidation, access-code rotation')
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();await stop();fs.rmSync(home,{recursive:true,force:true})})

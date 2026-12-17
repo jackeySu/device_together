@@ -1,0 +1,33 @@
+# Per-install settings and one-off administrator scripts
+.dt-ip
+.env
+.env.*
+*.local
+/设置共享账号.command
+# Runtime data, private keys and generated credentials
+.test/
+Private/
+Shared/
+DeviceTogether/
+*.sqlite*
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+*.pair.json
+device.json
+access.txt
+lan.json
+*.log
+*.jsonl
+# Local build products, packages and caches
+dist/
+client/DeviceTogether*
+*.app/
+*.exe
+*.zip
+*.dmg
+node_modules/
+__pycache__/
+.DS_Store

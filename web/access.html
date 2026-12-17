@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>登录管理 · Device Together</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/access.css"><script defer src="/access.js"></script></head>
+<body>
+<header><div class="wrap nav"><a href="/">‹ 工作台</a><strong>登录管理</strong><span class="spacer"></span><a href="/codex">Codex 对话</a></div></header>
+<main class="wrap">
+<section class="panel" id="scanner" hidden>
+<small class="eyebrow">DEVICE TOGETHER</small><h1>登录此设备</h1>
+<p>确认这是你自己工作台上的二维码。登录后可读取聊天和向 Codex 发送指令。</p>
+<label class="trust"><input id="trust" type="checkbox" checked>信任此浏览器，保持登录</label>
+<button class="primary" id="claim">请求登录</button>
+<div id="check" hidden><p>请在原设备核对以下数字，确认一致后允许登录。</p><b class="digits" id="match"></b></div>
+</section>
+<div id="manager" hidden>
+<div class="heading"><div><small class="eyebrow">ACCESS</small><h1>登录与授权</h1></div><button id="reload">刷新列表</button></div>
+<div class="panes">
+<section class="panel">
+<h2>扫码登录新设备</h2><p>在新设备上用相机扫一扫，再在这里核对并确认。请勿分享二维码或截图。</p>
+<div id="code" hidden><canvas width="600" height="600" aria-label="一次性登录二维码"></canvas><small id="left"></small></div>
+<div id="who" hidden><b id="browser"></b><p id="from"></p><b class="digits" id="digits"></b><p>仅当另一台设备显示相同数字时，才允许它访问 Codex。网页文件需另行授权。</p><button id="allow" class="primary">允许登录</button></div>
+<button class="primary" id="new">生成二维码</button><button id="cancel" hidden>取消授权请求</button><p id="note" role="status"></p>
+</section>
+<section class="panel"><h2>已登录的浏览器</h2><p>按浏览器单独授权。撤销后将需要重新登录，不影响电脑客户端配对和 SMB。</p><div id="list"></div></section>
+</div></div>
+<p id="error" role="alert"></p>
+</main>
+<dialog id="ask"><form method="dialog"><h2>撤销登录授权？</h2><p id="detail"></p><div class="row"><span class="spacer"></span><button value="cancel">取消</button><button value="ok" class="primary">确认撤销</button></div></form></dialog>
+</body></html>

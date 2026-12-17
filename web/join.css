@@ -1,0 +1,10 @@
+main.wrap{max-width:780px;display:block;padding-top:38px;padding-bottom:50px}
+main .panel{padding:24px;margin:18px 0}
+main p{color:#596778;line-height:1.7;font-size:14px;margin:10px 0 18px}
+.downloads,article{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.downloads a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 18px;border-radius:10px}
+article{padding:14px 0;border-top:1px solid #e2e8eb}
+article div{flex:1;min-width:155px;overflow-wrap:anywhere}
+article small{display:block;margin-top:5px}
+#note{color:#a44328}
+@media(max-width:550px){article div,.downloads a{flex-basis:100%}main .panel{padding:18px}}
